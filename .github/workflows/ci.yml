@@ -59,3 +59,13 @@ jobs:
     with:
       cargo-args: "--locked --workspace --all-targets --all-features"
       ban-python-outside-ci: true
+
+  merge-gate:
+    name: Solver CI merge gate
+    needs: [simd-kernels, protocol-solvers, miri, strict-rust]
+    if: ${{ always() }}
+    uses: codeandsolder/ci-workflows/.github/workflows/merge-gate.yml@e729629bbe50587a859aecc7da8d606878490e88 # main
+    with:
+      needs-json: ${{ toJSON(needs) }}
+      expected-results: |
+        [["simd-kernels","success"],["protocol-solvers","success"],["miri","success"],["strict-rust","success"]]
