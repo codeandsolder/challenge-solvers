@@ -16,7 +16,7 @@ permissions:
 jobs:
   simd-kernels:
     name: Portable-SIMD CPU kernel tests
-    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@5991b873ab28ec8fae36c2c8ef944a3f67f5f9b3 # main
+    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@6e57a5ea24dd0e7c49a1f20e943e318a79f699ba # main
     with:
       rust-components: "rustfmt"
       timeout-minutes: 15
@@ -26,7 +26,7 @@ jobs:
 
   protocol-solvers:
     name: Reusable protocol and Argon2 tests
-    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@5991b873ab28ec8fae36c2c8ef944a3f67f5f9b3 # main
+    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@6e57a5ea24dd0e7c49a1f20e943e318a79f699ba # main
     with:
       timeout-minutes: 15
       command: |
@@ -43,7 +43,7 @@ jobs:
 
   miri:
     name: Miri CPU memory model (Tree Borrows)
-    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@5991b873ab28ec8fae36c2c8ef944a3f67f5f9b3 # main
+    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@6e57a5ea24dd0e7c49a1f20e943e318a79f699ba # main
     with:
       rust-components: "miri rust-src"
       timeout-minutes: 15
@@ -55,7 +55,7 @@ jobs:
 
   strict-rust:
     name: Strict Rust policy
-    uses: codeandsolder/rust-skills2/.github/workflows/strict-rust.yml@4f29271a2aa27bef1f34bd70407b0db3d39904a9 # main
+    uses: codeandsolder/rust-skills2/.github/workflows/strict-rust.yml@e58b28de3428ad3bc53dcd7b973f04bcb52aab64 # main
     with:
       cargo-args: "--locked --workspace --all-targets --all-features"
       ban-python-outside-ci: true
@@ -64,7 +64,7 @@ jobs:
     name: Solver CI merge gate
     needs: [simd-kernels, protocol-solvers, miri, strict-rust]
     if: ${{ always() }}
-    uses: codeandsolder/ci-workflows/.github/workflows/merge-gate.yml@e729629bbe50587a859aecc7da8d606878490e88 # main
+    uses: codeandsolder/ci-workflows/.github/workflows/merge-gate.yml@6e57a5ea24dd0e7c49a1f20e943e318a79f699ba # main
     with:
       needs-json: ${{ toJSON(needs) }}
       expected-results: |
