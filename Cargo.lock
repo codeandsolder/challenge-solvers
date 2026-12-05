@@ -482,9 +482,9 @@ checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
 name = "equix"
-version = "0.8.1"
+version = "0.8.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c2087bd2d167cbceeed54976d41442c5d72df4956ff4b8f7d23192d737567f34"
+checksum = "c8aeddab7cc0f882863a45c36e9fe916f2354abfeaf30a46c2e23b5387dc3c8a"
 dependencies = [
  "arrayvec",
  "hashx",
