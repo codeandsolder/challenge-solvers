@@ -381,7 +381,10 @@ impl GpuSolver {
                 pass.dispatch_workgroups(batch.div_ceil(self.persistent_wg_size), 1, 1);
             }
             encoder.copy_buffer_to_buffer(&self.solution, 0, &self.staging, 0, 4);
-            let submission = self.queue.submit([encoder.finish()]);
+            let submission = self
+                .queue
+                .submit([encoder.finish()])
+                .context("HashX GPU command submission failed")?;
             self.device.poll(wgpu::PollType::Wait {
                 submission_index: Some(submission),
                 timeout: None,
@@ -458,7 +461,10 @@ impl GpuSolver {
                 pass.dispatch_workgroups(batch.div_ceil(SPECIALIZED_WG_SIZE), 1, 1);
             }
             encoder.copy_buffer_to_buffer(&self.solution, 0, &self.staging, 0, 4);
-            let submission = self.queue.submit([encoder.finish()]);
+            let submission = self
+                .queue
+                .submit([encoder.finish()])
+                .context("HashX GPU command submission failed")?;
             self.device.poll(wgpu::PollType::Wait {
                 submission_index: Some(submission),
                 timeout: None,
