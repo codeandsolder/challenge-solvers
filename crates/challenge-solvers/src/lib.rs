@@ -478,12 +478,12 @@ mod tests {
         salt: &str,
     ) -> std::io::Result<()> {
         out.write_all(salt.as_bytes())?;
-        if let Err(error) = bincode::serialize_into(out, string) {
-            return match *error {
-                bincode::ErrorKind::Io(error) => Err(error),
-                other => Err(std::io::Error::other(other.to_string())),
-            };
-        }
+        bincode::serde::encode_into_std_write(string, out, bincode::config::legacy()).map_err(
+            |error| match error {
+                bincode::error::EncodeError::Io { inner, .. } => inner,
+                other => std::io::Error::other(other.to_string()),
+            },
+        )?;
         Ok(())
     }
 
@@ -571,13 +571,24 @@ mod tests {
 
     #[test]
     fn test_bincode_string_serialize() -> anyhow::Result<()> {
-        let string = "hello";
-        let mut homegrown = Vec::new();
-        build_mcaptcha_prefix(&mut homegrown, string, "z")
-            .ok_or_else(|| anyhow::anyhow!("small test string length is not representable"))?;
-        let mut official = Vec::new();
-        build_prefix_official(&mut official, string, "z")?;
-        assert_eq!(homegrown, official);
+        // mCaptcha hashes the salt followed by a fixed-width little-endian
+        // UTF-8 byte length and then the string bytes.
+        for (string, expected) in [
+            ("hello", b"z\x05\0\0\0\0\0\0\0hello".as_slice()),
+            ("", b"z\0\0\0\0\0\0\0\0".as_slice()),
+            (
+                "żółć",
+                b"z\x08\0\0\0\0\0\0\0\xc5\xbc\xc3\xb3\xc5\x82\xc4\x87".as_slice(),
+            ),
+        ] {
+            let mut homegrown = Vec::new();
+            build_mcaptcha_prefix(&mut homegrown, string, "z")
+                .ok_or_else(|| anyhow::anyhow!("small test string length is not representable"))?;
+            let mut official = Vec::new();
+            build_prefix_official(&mut official, string, "z")?;
+            assert_eq!(homegrown, expected);
+            assert_eq!(official, expected);
+        }
         Ok(())
     }
 

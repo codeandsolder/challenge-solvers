@@ -60,16 +60,21 @@ impl Config {
     ///
     /// Make sure difficulty is not too high. A 64 bit difficulty,
     /// for example, takes a long time on a general purpose processor.
-    /// Returns `bincode::Error` if serialization fails.
-    pub fn prove_work<T>(&self, t: &T, difficulty: u32) -> bincode::Result<PoW<T>>
+    /// Returns `bincode::error::EncodeError` if serialization fails.
+    pub fn prove_work<T>(
+        &self,
+        t: &T,
+        difficulty: u32,
+    ) -> Result<PoW<T>, bincode::error::EncodeError>
     where
         T: Serialize,
     {
-        bincode::serialize(t).map(|v| self.prove_work_serialized(&v, difficulty))
+        bincode::serde::encode_to_vec(t, bincode::config::legacy())
+            .map(|v| self.prove_work_serialized(&v, difficulty))
     }
 
     /// Create proof of work on an already serialized item of type `T`.
-    /// The input is assumed to be serialized using network byte order.
+    /// The input is assumed to be serialized using fixed-width little-endian bincode encoding.
     ///
     /// Make sure difficulty is not too high. A 64 bit difficulty,
     /// for example, takes a long time on a general purpose processor.
@@ -93,15 +98,16 @@ impl Config {
     }
 
     /// Calculate the `PoW` score with the provided input `T`.
-    pub fn calculate<T>(&self, pow: &PoW<T>, t: &T) -> bincode::Result<u128>
+    pub fn calculate<T>(&self, pow: &PoW<T>, t: &T) -> Result<u128, bincode::error::EncodeError>
     where
         T: Serialize,
     {
-        bincode::serialize(t).map(|v| self.calculate_serialized(pow, &v))
+        bincode::serde::encode_to_vec(t, bincode::config::legacy())
+            .map(|v| self.calculate_serialized(pow, &v))
     }
 
     /// Calculate the `PoW` score of an already serialized `T` and `self`.
-    /// The input is assumed to be serialized using network byte order.
+    /// The input is assumed to be serialized using fixed-width little-endian bincode encoding.
     pub fn calculate_serialized<T>(&self, pow: &PoW<T>, target: &[u8]) -> u128
     where
         T: Serialize,
@@ -243,9 +249,11 @@ mod test {
         let pw = config.prove_work(&target, DIFFICULTY)?;
 
         let message: (u8, PoW<u8>) = (target, pw);
-        let message_ser = bincode::serialize(&message)?;
-        let recieved_message: (u8, PoW<u8>) = bincode::deserialize(&message_ser)?;
-        assert_eq!(recieved_message, message);
+        let message_ser = bincode::serde::encode_to_vec(&message, bincode::config::legacy())?;
+        let (received_message, consumed): ((u8, PoW<u8>), usize) =
+            bincode::serde::decode_from_slice(&message_ser, bincode::config::legacy())?;
+        assert_eq!(consumed, message_ser.len());
+        assert_eq!(received_message, message);
         assert!(Config::is_sufficient_difficulty(&message.1, DIFFICULTY));
         assert!(config.is_valid_proof(&message.1, &target));
         Ok(())
