@@ -566,7 +566,10 @@ pub(crate) mod tests {
         for phrase_len in 0..64 {
             let phrase = String::from_iter(std::iter::repeat_n('a', phrase_len));
             let mut prefix = b"abc".to_vec();
-            prefix.extend_from_slice(&bincode::serialize(&phrase)?);
+            prefix.extend_from_slice(&bincode::serde::encode_to_vec(
+                &phrase,
+                bincode::config::legacy(),
+            )?);
 
             for search_space in [0, 1, 9, 10, 11] {
                 let [

@@ -6,5 +6,17 @@
   ],
   "separateMultipleMajor": true,
   "prConcurrentLimit": 4,
-  "prHourlyLimit": 4
+  "prHourlyLimit": 4,
+  "packageRules": [
+    {
+      "description": "bincode 3.0.0 is a nonfunctional final-release marker containing an unconditional compile_error; permit future functional releases",
+      "matchDatasources": [
+        "crate"
+      ],
+      "matchPackageNames": [
+        "bincode"
+      ],
+      "allowedVersions": "!=3.0.0"
+    }
+  ]
 }
