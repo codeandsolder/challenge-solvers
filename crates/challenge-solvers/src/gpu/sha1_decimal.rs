@@ -247,7 +247,9 @@ mod tests {
 
     #[test]
     fn prefix_compression_and_cpu_verifier_cover_boundaries() -> Result<(), GpuError> {
-        for length in [0, 1, 40, 55, 56, 63, 64, 65, 119, 120, 127, 128, 129, 4096] {
+        for length in [
+            0usize, 1, 40, 55, 56, 63, 64, 65, 119, 120, 127, 128, 129, 4096,
+        ] {
             let bytes = (0..length)
                 .map(|i| (i * 73 % 251).to_le_bytes()[0])
                 .collect::<Vec<_>>();
