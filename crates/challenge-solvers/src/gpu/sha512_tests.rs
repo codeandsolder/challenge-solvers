@@ -32,24 +32,24 @@ pub(super) fn block_on<F: Future>(future: F) -> F::Output {
 }
 
 const IV_SHA512: [u64; 8] = [
-    0x6a09e667f3bcc908_u64,
-    0xbb67ae8584caa73b_u64,
-    0x3c6ef372fe94f82b_u64,
-    0xa54ff53a5f1d36f1_u64,
-    0x510e527fade682d1_u64,
-    0x9b05688c2b3e6c1f_u64,
-    0x1f83d9abfb41bd6b_u64,
-    0x5be0cd19137e2179_u64,
+    0x6a09_e667_f3bc_c908_u64,
+    0xbb67_ae85_84ca_a73b_u64,
+    0x3c6e_f372_fe94_f82b_u64,
+    0xa54f_f53a_5f1d_36f1_u64,
+    0x510e_527f_ade6_82d1_u64,
+    0x9b05_688c_2b3e_6c1f_u64,
+    0x1f83_d9ab_fb41_bd6b_u64,
+    0x5be0_cd19_137e_2179_u64,
 ];
 const IV_SHA384: [u64; 8] = [
-    0xcbbb9d5dc1059ed8_u64,
-    0x629a292a367cd507_u64,
-    0x9159015a3070dd17_u64,
-    0x152fecd8f70e5939_u64,
-    0x67332667ffc00b31_u64,
-    0x8eb44a8768581511_u64,
-    0xdb0c2e0d64f98fa7_u64,
-    0x47b5481dbefa4fa4_u64,
+    0xcbbb_9d5d_c105_9ed8_u64,
+    0x629a_292a_367c_d507_u64,
+    0x9159_015a_3070_dd17_u64,
+    0x152f_ecd8_f70e_5939_u64,
+    0x6733_2667_ffc0_0b31_u64,
+    0x8eb4_4a87_6858_1511_u64,
+    0xdb0c_2e0d_64f9_8fa7_u64,
+    0x47b5_481d_befa_4fa4_u64,
 ];
 
 fn padding(input: &[u8]) -> Vec<[u8; 128]> {
@@ -59,10 +59,9 @@ fn padding(input: &[u8]) -> Vec<[u8; 128]> {
         bytes.push(0);
     }
     bytes.extend_from_slice(&((input.len() as u128) * 8).to_be_bytes());
-    bytes
-        .chunks_exact(128)
-        .map(|chunk| chunk.try_into().expect("padded block"))
-        .collect()
+    let (blocks, remainder) = bytes.as_chunks::<128>();
+    assert_eq!(remainder, &[] as &[u8]);
+    blocks.to_vec()
 }
 
 fn solve_block(
@@ -73,15 +72,15 @@ fn solve_block(
     block: &[u8; 128],
 ) -> [u64; 8] {
     let mut inputs = Vec::with_capacity(48);
+    let (block_words, remainder) = block.as_chunks::<4>();
+    assert_eq!(remainder, &[] as &[u8]);
     for value in state {
-        inputs.push((value >> 32) as u32);
-        inputs.push(value as u32);
+        let bytes = value.to_be_bytes();
+        let (words, remainder) = bytes.as_chunks::<4>();
+        assert_eq!(remainder, &[] as &[u8]);
+        inputs.extend(words.iter().copied().map(u32::from_be_bytes));
     }
-    for chunk in block.chunks_exact(8) {
-        let value = u64::from_be_bytes(chunk.try_into().expect("eight bytes"));
-        inputs.push((value >> 32) as u32);
-        inputs.push(value as u32);
-    }
+    inputs.extend(block_words.iter().copied().map(u32::from_be_bytes));
     let input = device.create_buffer(&wgpu::BufferDescriptor {
         label: Some("sha512-test-input"),
         size: (inputs.len() * 4) as u64,
@@ -142,16 +141,36 @@ fn solve_block(
         .expect("map response")
         .expect("map GPU bytes");
     let mapped = slice.get_mapped_range().expect("mapped GPU SHA-512 output");
-    let words: Vec<u32> = mapped
-        .chunks_exact(4)
-        .map(|c| u32::from_le_bytes(c.try_into().expect("word")))
-        .collect();
+    let (words, remainder) = mapped.as_chunks::<4>();
+    assert_eq!(remainder, &[] as &[u8]);
+    let words: Vec<u32> = words.iter().copied().map(u32::from_le_bytes).collect();
     let result =
         std::array::from_fn(|i| (u64::from(words[i * 2]) << 32) | u64::from(words[i * 2 + 1]));
     drop(mapped);
     staging.unmap();
     result
 }
+
+const TEST_SHADER_ENTRY: &str = r"
+@group(0) @binding(0) var<storage, read> input: array<u32>;
+@group(0) @binding(1) var<storage, read_write> output: array<u32>;
+@compute @workgroup_size(1)
+fn main() {
+ var state:array<u64,8>;
+ var block:array<u64,16>;
+ for(var i=0u;i<8u;i=i+1u){
+   state[i]=(u64(input[i*2u])<<32u)|u64(input[i*2u+1u]);
+ }
+ for(var i=0u;i<16u;i=i+1u){
+   block[i]=(u64(input[16u+i*2u])<<32u)|u64(input[17u+i*2u]);
+ }
+ let digest=sha512_compress(state,block);
+ for(var i=0u;i<8u;i=i+1u){
+   output[i*2u]=u32(digest[i]>>32u);
+   output[i*2u+1u]=u32(digest[i]);
+ }
+}
+";
 
 #[test]
 #[ignore = "requires physical Vulkan GPU with SHADER_INT64"]
@@ -184,26 +203,7 @@ fn sha512_384_native_u64_gpu_compression_matches_sha2() {
     let code = format!(
         "{}\n{}",
         include_str!("../shaders/sha512_core.wgsl"),
-        r#"
-@group(0) @binding(0) var<storage, read> input: array<u32>;
-@group(0) @binding(1) var<storage, read_write> output: array<u32>;
-@compute @workgroup_size(1)
-fn main() {
- var state:array<u64,8>;
- var block:array<u64,16>;
- for(var i=0u;i<8u;i=i+1u){
-   state[i]=(u64(input[i*2u])<<32u)|u64(input[i*2u+1u]);
- }
- for(var i=0u;i<16u;i=i+1u){
-   block[i]=(u64(input[16u+i*2u])<<32u)|u64(input[17u+i*2u]);
- }
- let digest=sha512_compress(state,block);
- for(var i=0u;i<8u;i=i+1u){
-   output[i*2u]=u32(digest[i]>>32u);
-   output[i*2u+1u]=u32(digest[i]);
- }
-}
-"#
+        TEST_SHADER_ENTRY
     );
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("sha512-gpu-primitive-test"),
@@ -246,8 +246,7 @@ fn main() {
             assert_eq!(
                 &got[..expected.len()],
                 expected,
-                "GPU {} message len {}",
-                kind,
+                "GPU {kind} message len {}",
                 message.len()
             );
         }

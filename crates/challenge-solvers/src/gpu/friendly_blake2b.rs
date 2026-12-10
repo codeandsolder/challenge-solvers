@@ -6,7 +6,7 @@ use super::{GpuContext, GpuError, WG_SIZE};
 use std::borrow::Cow;
 
 // Keep each 2D GPU submission within the worst-case work already performed by
-// the previous 16-bank x 262144-nonce scheduler. The per-bank workgroup is
+// the previous 16-bank x 262_144-nonce scheduler. The per-bank workgroup is
 // rounded to WG_SIZE, so partial workgroups count toward the budget.
 const MAX_CANDIDATE_INVOCATIONS_PER_DISPATCH: u64 = 16 * 262_144;
 
@@ -259,7 +259,7 @@ mod tests {
     fn puzzle_input() -> [u8; 128] {
         let mut input = [0u8; 128];
         for (i, byte) in input[..64].iter_mut().enumerate() {
-            *byte = (i as u8).wrapping_mul(37).wrapping_add(11);
+            *byte = i.to_le_bytes()[0].wrapping_mul(37).wrapping_add(11);
         }
         input[12] = 1;
         input[14] = 16;
@@ -402,17 +402,17 @@ mod tests {
 
     #[test]
     fn friendly_gpu_group_budget_and_device_limits() -> anyhow::Result<()> {
-        assert!(planned_bank_rows(0, 65535).is_err());
-        assert!(planned_bank_rows(8192, 0).is_err());
-        assert_eq!(planned_bank_rows(8192, 65535)?, 256);
-        assert_eq!(planned_bank_rows(8192, 4)?, 4);
-        assert_eq!(planned_bank_rows(32772, 65535)?, 127);
-        assert_eq!(planned_bank_rows(131086, 65535)?, 31);
-        assert_eq!(planned_bank_rows(262144, 65535)?, 16);
-        assert_eq!(planned_bank_rows(u32::MAX, 65535)?, 1);
+        assert!(planned_bank_rows(0, 65_535).is_err());
+        assert!(planned_bank_rows(8_192, 0).is_err());
+        assert_eq!(planned_bank_rows(8_192, 65_535)?, 256);
+        assert_eq!(planned_bank_rows(8_192, 4)?, 4);
+        assert_eq!(planned_bank_rows(32_772, 65_535)?, 127);
+        assert_eq!(planned_bank_rows(131_086, 65_535)?, 31);
+        assert_eq!(planned_bank_rows(262_144, 65_535)?, 16);
+        assert_eq!(planned_bank_rows(u32::MAX, 65_535)?, 1);
         assert_eq!(planned_bank_rows(1, 1)?, 1);
-        for candidates in [1, 64, 65, 8192, 32772, 131086, 262144, u32::MAX] {
-            let rows = planned_bank_rows(candidates, 65535)?;
+        for candidates in [1, 64, 65, 8_192, 32_772, 131_086, 262_144, u32::MAX] {
+            let rows = planned_bank_rows(candidates, 65_535)?;
             assert!((1..=256).contains(&rows));
         }
         Ok(())
@@ -475,7 +475,7 @@ mod tests {
         let mut solver = FriendlyBlake2bGpu::new(&gpu)?;
         let input = puzzle_input();
         let banks: Vec<u8> = (0..16).collect();
-        // Both cases perform the same 16*262144 BLAKE2b hashes, threshold 0.
+        // Both cases perform the same 16*262_144 BLAKE2b hashes, threshold 0.
         // This deliberately isolates GPU submission/readback overhead from
         // winning-nonce distribution and difficulty-dependent early returns.
         for trial in 0..ROUNDS {
@@ -527,23 +527,20 @@ mod tests {
                 let result =
                     super::super::sha512_tests::block_on(solver.scan(&input, bank, 0, count, 1))?;
                 assert!(result.is_none());
-                let gpu_ns = started.elapsed().as_nanos();
+                let gpu_elapsed = started.elapsed();
+                let gpu_ns = gpu_elapsed.as_nanos();
                 let started = Instant::now();
                 for nonce in 0..count {
                     cpu_input[124..128].copy_from_slice(&nonce.to_le_bytes());
                     black_box(Blake2b256::digest(black_box(&cpu_input)));
                 }
-                let cpu_ns = started.elapsed().as_nanos();
+                let cpu_elapsed = started.elapsed();
+                let cpu_ns = cpu_elapsed.as_nanos();
                 println!(
-                    "FRIENDLY_GPU_BENCH {{\"adapter\":\"{}\",\"count\":{},\"trial\":{},\"gpu_ns\":{},\"cpu_ns\":{},\"gpu_rate\":{},\"cpu_rate\":{},\"init_ms\":{}}}",
+                    "FRIENDLY_GPU_BENCH {{\"adapter\":\"{}\",\"count\":{count},\"trial\":{trial},\"gpu_ns\":{gpu_ns},\"cpu_ns\":{cpu_ns},\"gpu_rate\":{},\"cpu_rate\":{},\"init_ms\":{init_ms}}}",
                     gpu.adapter(),
-                    count,
-                    trial,
-                    gpu_ns,
-                    cpu_ns,
-                    f64::from(count) * 1e9 / gpu_ns as f64,
-                    f64::from(count) * 1e9 / cpu_ns as f64,
-                    init_ms
+                    f64::from(count) / gpu_elapsed.as_secs_f64(),
+                    f64::from(count) / cpu_elapsed.as_secs_f64()
                 );
             }
         }

@@ -495,7 +495,7 @@ mod tests {
         for length in [
             0_usize, 1, 51, 52, 55, 56, 59, 60, 63, 64, 115, 116, 119, 120, 127, 128, 4097,
         ] {
-            let salt: Vec<u8> = (0..length).map(|i| i as u8).collect();
+            let salt: Vec<u8> = (0..length).map(|i| i.to_le_bytes()[0]).collect();
             let input = AltchaPbkdf2Input::new(&salt, &[0x15; 96])?;
             let packed: Vec<u8> = input
                 .u1_blocks

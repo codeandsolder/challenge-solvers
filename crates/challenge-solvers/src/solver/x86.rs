@@ -156,12 +156,12 @@ mod tests {
 
         crate::solver::tests::test_decimal_validator::<wide_backend::DecimalSolver<B>, _>(
             |prefix, search_space| {
-                if let Some(solver) = SingleBlockMessage::new(prefix, search_space).map(Into::into)
-                {
-                    Some(wide_backend::DecimalSolver::SingleBlock(solver))
-                } else {
-                    DoubleBlockMessage::new(prefix, search_space).map(Into::into)
-                }
+                SingleBlockMessage::new(prefix, search_space)
+                    .map(Into::into)
+                    .map_or_else(
+                        || DoubleBlockMessage::new(prefix, search_space).map(Into::into),
+                        |solver| Some(wide_backend::DecimalSolver::SingleBlock(solver)),
+                    )
             },
         )?;
         crate::solver::tests::test_decimal_validator_f64_safe::<wide_backend::DecimalSolver<B>, _>(

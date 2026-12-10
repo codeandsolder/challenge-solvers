@@ -91,33 +91,6 @@ pub const K32: [u32; 64] = [
     0xc671_78f2,
 ];
 
-#[cfg(test)]
-mod public_prefix_tests {
-    #[test]
-    fn full_block_midstate_matches_sha256_nist_abc_vector() {
-        let mut padded = [0_u8; 64];
-        padded[..3].copy_from_slice(b"abc");
-        padded[3] = 0x80;
-        padded[63] = 24;
-        let words = crate::sha256_full_block_midstate(&padded);
-        assert_eq!(
-            words,
-            [
-                0xba78_16bf,
-                0x8f01_cfea,
-                0x4141_40de,
-                0x5dae_2223,
-                0xb003_61a3,
-                0x9617_7a9c,
-                0xb410_ff61,
-                0xf200_15ad,
-            ]
-        );
-        assert_eq!(crate::sha256_full_block_midstate(b"abc"), super::IV);
-        assert_eq!(crate::SHA256_ROUND_CONSTANTS[0], 0x428a_2f98,);
-    }
-}
-
 /// pre-compute the message schedule for a single block
 ///
 /// The first 16 words are the input block, the rest are computed from them
@@ -226,5 +199,32 @@ pub const fn sha2_arx_without_constants<const START: usize, const LEN: usize>(
         *b = *a;
         *a = t1.wrapping_add(t2);
         i += 1;
+    }
+}
+
+#[cfg(test)]
+mod public_prefix_tests {
+    #[test]
+    fn full_block_midstate_matches_sha256_nist_abc_vector() {
+        let mut padded = [0_u8; 64];
+        padded[..3].copy_from_slice(b"abc");
+        padded[3] = 0x80;
+        padded[63] = 24;
+        let words = crate::sha256_full_block_midstate(&padded);
+        assert_eq!(
+            words,
+            [
+                0xba78_16bf,
+                0x8f01_cfea,
+                0x4141_40de,
+                0x5dae_2223,
+                0xb003_61a3,
+                0x9617_7a9c,
+                0xb410_ff61,
+                0xf200_15ad,
+            ]
+        );
+        assert_eq!(crate::sha256_full_block_midstate(b"abc"), super::IV);
+        assert_eq!(crate::SHA256_ROUND_CONSTANTS[0], 0x428a_2f98,);
     }
 }
