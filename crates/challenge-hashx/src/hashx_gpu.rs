@@ -371,22 +371,11 @@ impl GpuSolver {
             let batch = u32::try_from(u64::from(batch_size).min(remaining))
                 .context("persistent HashX batch exceeds u32")?;
             self.write_params(key, base, challenge.difficulty);
-            let mut encoder = self
-                .device
-                .create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
-            {
-                let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor::default());
-                pass.set_pipeline(pipeline);
-                pass.set_bind_group(0, bind_group, &[]);
-                pass.dispatch_workgroups(batch.div_ceil(self.persistent_wg_size), 1, 1);
-            }
-            encoder.copy_buffer_to_buffer(&self.solution, 0, &self.staging, 0, 4);
-            let submission = self.queue.submit([encoder.finish()]);
-            self.device.poll(wgpu::PollType::Wait {
-                submission_index: Some(submission),
-                timeout: None,
-            })?;
-            let nonce = self.read_solution()?;
+            let nonce = self.dispatch_batch(
+                pipeline,
+                bind_group,
+                batch.div_ceil(self.persistent_wg_size),
+            )?;
             if nonce != u32::MAX {
                 return validated_result(
                     hashx,
@@ -448,22 +437,8 @@ impl GpuSolver {
             let batch = u32::try_from(u64::from(SPECIALIZED_BATCH).min(remaining))
                 .context("specialized HashX batch exceeds u32")?;
             self.write_params(key, base, challenge.difficulty);
-            let mut encoder = self
-                .device
-                .create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
-            {
-                let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor::default());
-                pass.set_pipeline(&pipeline);
-                pass.set_bind_group(0, &bind_group, &[]);
-                pass.dispatch_workgroups(batch.div_ceil(SPECIALIZED_WG_SIZE), 1, 1);
-            }
-            encoder.copy_buffer_to_buffer(&self.solution, 0, &self.staging, 0, 4);
-            let submission = self.queue.submit([encoder.finish()]);
-            self.device.poll(wgpu::PollType::Wait {
-                submission_index: Some(submission),
-                timeout: None,
-            })?;
-            let nonce = self.read_solution()?;
+            let nonce =
+                self.dispatch_batch(&pipeline, &bind_group, batch.div_ceil(SPECIALIZED_WG_SIZE))?;
             if nonce != u32::MAX {
                 return validated_result(
                     hashx,
@@ -476,6 +451,33 @@ impl GpuSolver {
             base += u64::from(batch);
         }
         Self::last_nonce_or_exhausted(hashx, challenge, started, SPECIALIZED_IMPLEMENTATION)
+    }
+
+    fn dispatch_batch(
+        &self,
+        pipeline: &wgpu::ComputePipeline,
+        bind_group: &wgpu::BindGroup,
+        workgroups: u32,
+    ) -> anyhow::Result<u32> {
+        let mut encoder = self
+            .device
+            .create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
+        {
+            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor::default());
+            pass.set_pipeline(pipeline);
+            pass.set_bind_group(0, bind_group, &[]);
+            pass.dispatch_workgroups(workgroups, 1, 1);
+        }
+        encoder.copy_buffer_to_buffer(&self.solution, 0, &self.staging, 0, 4);
+        let submission = self
+            .queue
+            .submit([encoder.finish()])
+            .context("HashX GPU command submission failed")?;
+        self.device.poll(wgpu::PollType::Wait {
+            submission_index: Some(submission),
+            timeout: None,
+        })?;
+        self.read_solution()
     }
 
     fn last_nonce_or_exhausted(
