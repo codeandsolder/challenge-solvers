@@ -278,8 +278,8 @@ mod tests {
             assert!(u64::from(result.nonce) >= start);
             assert!(solver.verifies(result.nonce));
             println!(
-                "Linear.pub SHA-1 GPU high-counter {} -> {}",
-                start, result.nonce
+                "Linear.pub SHA-1 GPU high-counter {start} -> {}",
+                result.nonce
             );
         }
         let mut empty = LinearSha1GpuSolver::new(LIVE_SEED)?;

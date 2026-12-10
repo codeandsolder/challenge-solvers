@@ -249,9 +249,9 @@ mod tests {
     fn prefix_compression_and_cpu_verifier_cover_boundaries() -> Result<(), GpuError> {
         for length in [0, 1, 40, 55, 56, 63, 64, 65, 119, 120, 127, 128, 129, 4096] {
             let bytes = (0..length)
-                .map(|i| (i * 73 % 251) as u8)
+                .map(|i| (i * 73 % 251).to_le_bytes()[0])
                 .collect::<Vec<_>>();
-            let nonce = 4294967295u32;
+            let nonce = u32::MAX;
             let mut hash = Sha1::new();
             hash.update(&bytes);
             hash.update(nonce.to_string().as_bytes());
@@ -271,10 +271,10 @@ mod tests {
         assert!(gpu.sha1_decimal_pipeline.get().is_none());
         let mut pipeline_original = None;
         for length in [
-            0, 1, 10, 40, 54, 55, 56, 57, 63, 64, 65, 119, 120, 127, 128, 129, 4096,
+            0usize, 1, 10, 40, 54, 55, 56, 57, 63, 64, 65, 119, 120, 127, 128, 129, 4096,
         ] {
             let prefix = (0..length)
-                .map(|i| (i * 73 % 251) as u8)
+                .map(|i| (i * 73 % 251).to_le_bytes()[0])
                 .collect::<Vec<_>>();
             for target in [0_u32, 17, 99, 1_000, u32::MAX] {
                 let mut h = Sha1::new();

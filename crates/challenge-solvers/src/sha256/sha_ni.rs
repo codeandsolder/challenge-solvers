@@ -347,7 +347,8 @@ mod tests {
         let [_, _, b, a] = prepared_abef.to_array();
 
         let ab = extract_ab(prepared_state_0[0]);
-        let ab_b = ab as u32;
+        let [b0, b1, b2, b3, ..] = ab.to_le_bytes();
+        let ab_b = u32::from_le_bytes([b0, b1, b2, b3]);
         let ab_a = (ab >> 32) as u32;
 
         let mut full_message_schedule = [0u32; 64];
@@ -359,7 +360,7 @@ mod tests {
 
         assert_eq!(a, reference_state[0]);
         assert_eq!(b, reference_state[1]);
-        assert_eq!(ab_a, reference_state[0], "a={} b={}", a, b);
-        assert_eq!(ab_b, reference_state[1], "a={} b={}", a, b);
+        assert_eq!(ab_a, reference_state[0], "a={a} b={b}");
+        assert_eq!(ab_b, reference_state[1], "a={a} b={b}");
     }
 }

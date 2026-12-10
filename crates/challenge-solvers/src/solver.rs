@@ -680,20 +680,17 @@ pub(crate) mod tests {
                     assert_eq!(
                         final_message_f64,
                         final_message,
-                        "final_nonce: {}, final_nonce_f64: {} (fixup_prefix: {:?})",
+                        "final_nonce: {}, final_nonce_f64: {} (fixup_prefix: {fixup_prefix:?})",
                         String::from_utf8_lossy(&final_message),
                         String::from_utf8_lossy(&final_message_f64),
-                        fixup_prefix,
                     );
                     let hash_result = sha2::Sha256::digest(&final_message);
                     let hash_result_u64 = u64::from_be_bytes(hash_result[..8].try_into()?);
                     assert_eq!(
                         hash_result_u64 & u64_mask,
                         u64_target,
-                        "hash_result_u64: {:016x} (solver: {}, len: {}, message: {:?})",
-                        hash_result_u64,
+                        "hash_result_u64: {hash_result_u64:016x} (solver: {}, len: {len}, message: {:?})",
                         core::any::type_name::<S>(),
-                        len,
                         String::from_utf8_lossy(&final_message)
                     );
                     assert_eq!(
@@ -878,8 +875,7 @@ pub(crate) mod tests {
         assert_eq!(
             eq_result_u128 >> (128 - 5),
             0b10111,
-            "eq_result: {:016x} (solver: {})",
-            eq_result_u128,
+            "eq_result: {eq_result_u128:016x} (solver: {})",
             core::any::type_name::<S>()
         );
 
@@ -894,8 +890,7 @@ pub(crate) mod tests {
             assert_eq!(
                 eq_result_u64 & eq_mask,
                 eq_target,
-                "eq_result_u64: {:016x} (solver: {})",
-                eq_result_u64,
+                "eq_result_u64: {eq_result_u64:016x} (solver: {})",
                 core::any::type_name::<S>()
             );
         }

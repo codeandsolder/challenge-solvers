@@ -457,8 +457,8 @@ mod tests {
             AltchaSha64Algorithm::Pbkdf2Sha384,
             AltchaSha64Algorithm::Pbkdf2Sha512,
         ] {
-            let salt = (0..137u16).map(|i| i as u8).collect::<Vec<_>>();
-            let nonce = (0..151u16).map(|i| (i * 3) as u8).collect::<Vec<_>>();
+            let salt = (0..137u8).collect::<Vec<_>>();
+            let nonce = (0..151u8).map(|i| i.wrapping_mul(3)).collect::<Vec<_>>();
             let width = algorithm.digest_width();
             let keylen = if algorithm.pbkdf2() {
                 width * 2 + 5
@@ -539,10 +539,10 @@ mod tests {
         let mut original_pipeline = None;
         for (algorithm, salt_len, nonce_len, key_len, cost, string_counter, counter) in cases {
             let salt = (0..salt_len)
-                .map(|i| ((i * 7 + 13) & 255) as u8)
+                .map(|i| (i * 7 + 13).to_le_bytes()[0])
                 .collect::<Vec<_>>();
             let nonce = (0..nonce_len)
-                .map(|i| ((i * 11 + 21) & 255) as u8)
+                .map(|i| (i * 11 + 21).to_le_bytes()[0])
                 .collect::<Vec<_>>();
             let mut solver = AltchaSha64GpuSolver::new(
                 algorithm,
