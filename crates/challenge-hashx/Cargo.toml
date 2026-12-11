@@ -13,7 +13,7 @@ gpu = ["dep:bytemuck", "dep:cudarc", "dep:tracing", "dep:wgpu"]
 
 [dependencies]
 anyhow = "1"
-hashwx = { git = "https://github.com/codeandsolder/hashwx-rs", rev = "c8be82813de928c0d7cbf7ef0a6b64274174fa13", default-features = false, features = ["native", "hashx"] }
+hashwx = { git = "https://github.com/codeandsolder/hashwx-rs", rev = "b04b809bd132c90c63110959a347c4258ff24141", default-features = false, features = ["native", "hashx"] }
 hex = "0.4"
 serde = { version = "1", features = ["derive"] }
 bytemuck = { version = "1", features = ["derive"], optional = true }
