@@ -166,7 +166,7 @@ mod tests {
         };
         let nonce = "0";
         let hash = hex::encode(Sha256::digest(
-            format!("{}{}", challenge.data, nonce).as_bytes(),
+            format!("{}{nonce}", challenge.data).as_bytes(),
         ));
         let answer = Answer {
             nonce: nonce.to_owned(),

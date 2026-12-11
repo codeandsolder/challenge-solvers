@@ -370,13 +370,12 @@ mod tests {
     }
 
     #[test]
-    fn argon2id_rejects_removed_implementation_alias() -> anyhow::Result<()> {
+    fn argon2id_rejects_removed_implementation_alias() {
         let challenge = Challenge {
             data: "0011223344556677".to_owned(),
             difficulty: 1,
         };
         assert!(solve_argon2id(&challenge, Some("argon2-0.5.3"), 1).is_err());
-        Ok(())
     }
 
     #[test]

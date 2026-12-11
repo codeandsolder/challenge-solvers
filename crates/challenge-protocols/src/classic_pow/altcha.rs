@@ -1270,7 +1270,7 @@ mod tests {
             assert_eq!(serial.answer["counter"], target);
             assert_eq!(parallel.answer["counter"], target);
             assert_eq!(parallel.answer["derivedKey"], serial.answer["derivedKey"]);
-            assert!(parallel.answer["attempted_nonces"].as_u64().unwrap_or(0) >= target + 1);
+            assert!(parallel.answer["attempted_nonces"].as_u64().unwrap_or(0) > target);
             assert_eq!(serial.answer["attempted_nonces"], target + 1);
         }
         Ok(())
@@ -1337,7 +1337,7 @@ mod tests {
 
     #[cfg(feature = "gpu")]
     #[test]
-    fn altcha_sha64_gpu_parser_and_auto_cost_cover_all_modes() -> anyhow::Result<()> {
+    fn altcha_sha64_gpu_parser_and_auto_cost_cover_all_modes() {
         for (algorithm, width, factor) in [
             ("SHA-384", 48, 1_u128),
             ("SHA-512", 64, 1),
@@ -1367,7 +1367,6 @@ mod tests {
             request["parameters"]["algorithm"] = json!(algorithm.to_ascii_lowercase());
             assert_eq!(auto_gpu_expected_work(&request), Some(4096 * 3 * factor));
         }
-        Ok(())
     }
 
     #[cfg(feature = "gpu")]
@@ -1521,7 +1520,7 @@ mod tests {
 
     #[cfg(feature = "gpu")]
     #[test]
-    fn altcha_gpu_cost_hint_uses_validated_shape_and_counter_domain() -> anyhow::Result<()> {
+    fn altcha_gpu_cost_hint_uses_validated_shape_and_counter_domain() {
         let mut request = serde_json::json!({
             "counterMode": "uint32",
             "parameters": {
@@ -1568,7 +1567,6 @@ mod tests {
         request["parameters"]["algorithm"] = serde_json::json!("SHA-256");
         request["parameters"]["nonce"] = serde_json::json!("xx");
         assert_eq!(auto_gpu_expected_work(&request), None);
-        Ok(())
     }
 
     #[cfg(feature = "gpu")]
