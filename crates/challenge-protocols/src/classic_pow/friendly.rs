@@ -482,7 +482,9 @@ mod tests {
                 verify(&original, &proof)?,
                 "Friendly GPU complete proof invalid"
             );
-            for (bank, nonce) in proof.chunks_exact(8).enumerate() {
+            let (nonces, remainder) = proof.as_chunks::<8>();
+            ensure!(remainder.is_empty(), "incomplete Friendly nonce");
+            for (bank, nonce) in nonces.iter().enumerate() {
                 ensure!(usize::from(nonce[0]) == bank, "unexpected Friendly bank");
                 ensure!(nonce[1..4] == [0, 0, 0], "incorrect reserved nonce bytes");
             }
@@ -579,14 +581,12 @@ mod tests {
         // opastorello/friendlycaptcha-solver verification suite.
         const SIGNATURE: &str = "fb929da33c74c6fb67d718727098f29d";
         const PUZZLE: &str = "aqhzM93jWYeGbQijAQwtjQAAAAAAAAAATm3zV+Ldtt0=";
-        const SOLUTIONS: &str = concat!(
-            "AAAAAM+YAQABAAAALtsBAAIAAAB2IwEAAwAAABsLAwAEAAAAjR8AAAUAAADqzAUABgAAAJQTAwAHAAAAXh0BAAgAAACt0wMACQAAAFAOAAAKAAAAOOcHAAsAAABjVwUADAAAAOpVAAANAAAA4g4EAA4AAABIcQIADwAAAD3oAAAQAAAAr+4AABEAAAAkYgYAEgAAAGOiBAATAAAAVQoEABQAAADkrwQAFQAAAFWqAgAWAAAA0W0EABcAAAC1gwgAGAAAAOopAwAZAAAARdMCABoAAAADEAMAGwAAAATvAAAcAAAAUxcBAB0AAACFTAMAHgAAAInPAAAfAAAA9zIAACAAAAAwBQMAIQAAADYXAgAiAAAAvdoBACMAAAAeRAkAJAAAAAu9AQAlAAAAshsAACYAAAB96wAAJwAAADluAQAoAAAAK2gAACkAAADzKQMAKgAAAAdfAgArAAAA+DwCACwAAABiWAIA",
-        );
+        const SOLUTIONS: &str = "AAAAAM+YAQABAAAALtsBAAIAAAB2IwEAAwAAABsLAwAEAAAAjR8AAAUAAADqzAUABgAAAJQTAwAHAAAAXh0BAAgAAACt0wMACQAAAFAOAAAKAAAAOOcHAAsAAABjVwUADAAAAOpVAAANAAAA4g4EAA4AAABIcQIADwAAAD3oAAAQAAAAr+4AABEAAAAkYgYAEgAAAGOiBAATAAAAVQoEABQAAADkrwQAFQAAAFWqAgAWAAAA0W0EABcAAAC1gwgAGAAAAOopAwAZAAAARdMCABoAAAADEAMAGwAAAATvAAAcAAAAUxcBAB0AAACFTAMAHgAAAInPAAAfAAAA9zIAACAAAAAwBQMAIQAAADYXAgAiAAAAvdoBACMAAAAeRAkAJAAAAAu9AQAlAAAAshsAACYAAAB96wAAJwAAADluAQAoAAAAK2gAACkAAADzKQMAKgAAAAdfAgArAAAA+DwCACwAAABiWAIA";
         let puzzle = format!("{SIGNATURE}.{PUZZLE}");
         let decoded = STANDARD.decode(SOLUTIONS)?;
         assert_eq!(decoded.len(), 45 * 8);
         assert!(verify(&puzzle, &decoded)?);
-        let mut altered = decoded.clone();
+        let mut altered = decoded;
         altered[7] ^= 0x80;
         assert!(!verify(&puzzle, &altered)?);
         Ok(())
@@ -632,7 +632,7 @@ mod tests {
     }
 
     #[test]
-    fn rejects_malformed_puzzles_and_invalid_cpu_selectors() -> anyhow::Result<()> {
+    fn rejects_malformed_puzzles_and_invalid_cpu_selectors() {
         for puzzle in ["bad", ".YWJj", "x.%%%", "x.AAAA", "x.a.b"] {
             assert!(parse(puzzle).is_err(), "accepted malformed: {puzzle}");
         }
@@ -644,6 +644,5 @@ mod tests {
         assert!(parse(&format!("sig.{}", STANDARD.encode(&invalid))).is_err());
         let request = json!({"puzzle":make_puzzle(0, 1, 0)});
         assert!(solve(request, Implementation::ShaNi, 1).is_err());
-        Ok(())
     }
 }
