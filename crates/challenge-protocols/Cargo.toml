@@ -20,7 +20,7 @@ num-traits = "0.2"
 argon2-rust = { version = "1.1.0", default-features = false, features = ["std"] }
 anubis-argon2 = { path = "../anubis-argon2" }
 challenge-solvers = { path = "../challenge-solvers", default-features = false, features = ["std", "runtime-dispatch", "all-challenges"] }
-hashwx = { git = "https://github.com/codeandsolder/hashwx-rs", rev = "c8be82813de928c0d7cbf7ef0a6b64274174fa13", default-features = false, features = ["native", "hashx"] }
+hashwx = { git = "https://github.com/codeandsolder/hashwx-rs", rev = "b04b809bd132c90c63110959a347c4258ff24141", default-features = false, features = ["native", "hashx"] }
 hex = "0.4"
 itoa = "1"
 pbkdf2 = "0.13"
