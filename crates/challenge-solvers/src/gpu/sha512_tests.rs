@@ -201,9 +201,8 @@ fn sha512_384_native_u64_gpu_compression_matches_sha2() {
     }))
     .expect("create u64-capable Vulkan device");
     let code = format!(
-        "{}\n{}",
-        include_str!("../shaders/sha512_core.wgsl"),
-        TEST_SHADER_ENTRY
+        "{}\n{TEST_SHADER_ENTRY}",
+        include_str!("../shaders/sha512_core.wgsl")
     );
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("sha512-gpu-primitive-test"),
