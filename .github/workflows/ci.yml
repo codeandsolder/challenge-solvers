@@ -16,7 +16,7 @@ permissions:
 jobs:
   simd-kernels:
     name: Portable-SIMD CPU kernel tests
-    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@734bf740ba0d5c08302e4005322c0c762bda7015 # main
+    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@075b7e65e7de6dd24c685af1479f809ec579253b # main
     with:
       rust-components: "rustfmt"
       timeout-minutes: 15
@@ -26,7 +26,7 @@ jobs:
 
   protocol-solvers:
     name: Reusable protocol and Argon2 tests
-    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@734bf740ba0d5c08302e4005322c0c762bda7015 # main
+    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@075b7e65e7de6dd24c685af1479f809ec579253b # main
     with:
       timeout-minutes: 15
       command: |
@@ -43,7 +43,7 @@ jobs:
 
   miri:
     name: Miri CPU memory model (Tree Borrows)
-    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@734bf740ba0d5c08302e4005322c0c762bda7015 # main
+    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@075b7e65e7de6dd24c685af1479f809ec579253b # main
     with:
       rust-components: "miri rust-src"
       timeout-minutes: 15
@@ -64,7 +64,7 @@ jobs:
     name: Solver CI merge gate
     needs: [simd-kernels, protocol-solvers, miri, strict-rust]
     if: ${{ always() }}
-    uses: codeandsolder/ci-workflows/.github/workflows/merge-gate.yml@734bf740ba0d5c08302e4005322c0c762bda7015 # main
+    uses: codeandsolder/ci-workflows/.github/workflows/merge-gate.yml@075b7e65e7de6dd24c685af1479f809ec579253b # main
     with:
       needs-json: ${{ toJSON(needs) }}
       expected-results: |
