@@ -11,7 +11,7 @@ permissions:
 jobs:
   full-backends:
     name: Full feature and accelerator regressions
-    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@96a24d7272475510999dfc77aa0da37b080f2ba9 # ci-release
+    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@77fd8dbd572a05225a81f9bba88c0e4351cf8762 # ci-release
     with:
       validation-tier: release
       timeout-minutes: 45
@@ -22,7 +22,7 @@ jobs:
 
   wasm-simd:
     name: WASM SIMD128 cross-compile
-    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@96a24d7272475510999dfc77aa0da37b080f2ba9 # ci-release
+    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@77fd8dbd572a05225a81f9bba88c0e4351cf8762 # ci-release
     with:
       validation-tier: release
       rust-targets: "wasm32-wasip1"
@@ -33,7 +33,7 @@ jobs:
 
   arm64:
     name: AArch64 portable CPU compile
-    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@96a24d7272475510999dfc77aa0da37b080f2ba9 # ci-release
+    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@77fd8dbd572a05225a81f9bba88c0e4351cf8762 # ci-release
     with:
       validation-tier: release
       rust-targets: "aarch64-unknown-linux-gnu"
