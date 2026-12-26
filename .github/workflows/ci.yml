@@ -16,7 +16,7 @@ permissions:
 jobs:
   simd-kernels:
     name: Portable-SIMD CPU kernel tests
-    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@19089d4c1e6122a7fec4f4c51f2e40b8ed8be24b # ci-release
+    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@736961f4e98ba796ae0d317296476434da4c1db8 # ci-release
     with:
       rust-components: "rustfmt"
       timeout-minutes: 15
@@ -26,7 +26,7 @@ jobs:
 
   protocol-solvers:
     name: Reusable protocol and Argon2 tests
-    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@19089d4c1e6122a7fec4f4c51f2e40b8ed8be24b # ci-release
+    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@736961f4e98ba796ae0d317296476434da4c1db8 # ci-release
     with:
       timeout-minutes: 15
       command: |
@@ -43,7 +43,7 @@ jobs:
 
   miri:
     name: Miri CPU memory model (Tree Borrows)
-    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@19089d4c1e6122a7fec4f4c51f2e40b8ed8be24b # ci-release
+    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@736961f4e98ba796ae0d317296476434da4c1db8 # ci-release
     with:
       rust-components: "miri rust-src"
       timeout-minutes: 15
@@ -55,7 +55,7 @@ jobs:
 
   strict-rust:
     name: Strict Rust policy
-    uses: codeandsolder/rust-skills2/.github/workflows/strict-rust.yml@76c24e356adda503aea4af491b1ce70ec55afe4a # ci-policy
+    uses: codeandsolder/rust-skills2/.github/workflows/strict-rust.yml@7a0ec506ce7ff6980ceaba41314ef4df54803ebd # ci-policy
     with:
       cargo-args: "--locked --workspace --all-targets --all-features"
       ban-python-outside-ci: true
@@ -64,7 +64,7 @@ jobs:
     name: Solver CI merge gate
     needs: [simd-kernels, protocol-solvers, miri, strict-rust]
     if: ${{ always() }}
-    uses: codeandsolder/ci-workflows/.github/workflows/merge-gate.yml@19089d4c1e6122a7fec4f4c51f2e40b8ed8be24b # ci-release
+    uses: codeandsolder/ci-workflows/.github/workflows/merge-gate.yml@736961f4e98ba796ae0d317296476434da4c1db8 # ci-release
     with:
       needs-json: ${{ toJSON(needs) }}
       expected-results: |
