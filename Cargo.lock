@@ -681,7 +681,7 @@ dependencies = [
 [[package]]
 name = "hashwx"
 version = "0.1.0"
-source = "git+https://github.com/codeandsolder/hashwx-rs?rev=cbd219300e062d2903bee022de04801ab747a0a7#cbd219300e062d2903bee022de04801ab747a0a7"
+source = "git+https://github.com/codeandsolder/hashwx-rs?rev=53e6d6f0df2ff96c3a676217feb56dc4276b0054#53e6d6f0df2ff96c3a676217feb56dc4276b0054"
 dependencies = [
  "arrayvec",
  "blake2",
