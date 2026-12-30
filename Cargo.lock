@@ -1278,9 +1278,9 @@ checksum = "19b30a45b0cd0bcca8037f3d0dc3421eaf95327a17cad11964fb8179b4fc4832"
 
 [[package]]
 name = "rug"
-version = "1.31.0"
+version = "1.31.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dcc65e75ec4ec5673b592b42ccbd02b7b455e2a47821777d6e00cac9bf68c28b"
+checksum = "f9fb99a92aa67f58c9035a3d84681f198b4627998ea33009c0d90f21b0b28767"
 dependencies = [
  "az",
  "gmp-mpfr-sys",
