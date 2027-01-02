@@ -15,13 +15,13 @@ permissions:
 
 jobs:
   duplicates:
-    uses: codeandsolder/ci-workflows/.github/workflows/clone-regression.yml@19089d4c1e6122a7fec4f4c51f2e40b8ed8be24b # ci-release
+    uses: codeandsolder/ci-workflows/.github/workflows/clone-regression.yml@a04c0d8a4f8e48fcfd97988088698e078316fc6b # ci-release
 
   merge-gate:
     name: Solver duplication merge gate
     needs: [duplicates]
     if: ${{ always() }}
-    uses: codeandsolder/ci-workflows/.github/workflows/merge-gate.yml@19089d4c1e6122a7fec4f4c51f2e40b8ed8be24b # ci-release
+    uses: codeandsolder/ci-workflows/.github/workflows/merge-gate.yml@a04c0d8a4f8e48fcfd97988088698e078316fc6b # ci-release
     with:
       needs-json: ${{ toJSON(needs) }}
       expected-results: |
